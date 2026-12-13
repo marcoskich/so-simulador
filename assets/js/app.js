@@ -139,25 +139,22 @@ function calcMetrics(alg){
   const H=state.horizon;
   state.metrics[alg] = state.processos.map(p=>{
     const arr=(state.grid[alg]&&state.grid[alg][p.id])||[];
-    // Espera: RR usa "espera inicial"; FCFS/SJF usam soma de 'w'
-    let waiting;
+    // Espera total: soma de 'w' (todo o tempo na fila de prontos, em qualquer algoritmo)
+    // Resposta: espera até a primeira execução (1º x − chegada)
     const firstX = arr.indexOf('x');
-    if(alg==='RR'){
-      waiting = (firstX<0 || !Number.isFinite(p.chegada)) ? null : Math.max(0, firstX - (p.chegada||0));
-    } else {
-      waiting = arr.filter(c=>c==='w').length;
-    }
+    const waiting = firstX<0 ? null : arr.filter(c=>c==='w').length;
+    const response = (firstX<0 || !Number.isFinite(p.chegada)) ? null : Math.max(0, firstX - (p.chegada||0));
     // Turnaround = término (último x + 1) − chegada
     const lastX=[...arr].reverse().findIndex(c=>c==='x');
     const finish=lastX<0?null:(H-1-lastX+1);
     const turnaround=finish==null?null:(finish-(p.chegada||0));
-    return { id:p.id, chegada:p.chegada, burst:p.burst, waiting, turnaround };
+    return { id:p.id, chegada:p.chegada, burst:p.burst, waiting, response, turnaround };
   });
 }
 
 function renderMetrics(alg){
   const body=$(`metrics-${alg.toLowerCase()}`); if(!body) return; body.innerHTML='';
-  const rows=state.metrics[alg] && state.metrics[alg].length ? state.metrics[alg] : state.processos.map(p=>({id:p.id, chegada:p.chegada, burst:p.burst, waiting:null, turnaround:null}));
+  const rows=state.metrics[alg] && state.metrics[alg].length ? state.metrics[alg] : state.processos.map(p=>({id:p.id, chegada:p.chegada, burst:p.burst, waiting:null, response:null, turnaround:null}));
   rows.forEach(r=>{
     const tr=document.createElement('tr'); tr.className='border-b';
     tr.innerHTML=`
@@ -165,11 +162,13 @@ function renderMetrics(alg){
       <td class=\"p-2 text-center\">${fmt(r.chegada)}</td>
       <td class=\"p-2 text-center\">${fmt(r.burst)}</td>
       <td class=\"p-2 text-center\">${fmt(r.waiting)}</td>
+      <td class=\"p-2 text-center\">${fmt(r.response)}</td>
       <td class=\"p-2 text-center\">${fmt(r.turnaround)}</td>`;
     body.appendChild(tr);
   });
   const avg=a=>{const v=a.filter(Number.isFinite); return v.length?(v.reduce((x,y)=>x+y,0)/v.length).toFixed(2):'-';};
   $(`avg-w-${alg.toLowerCase()}`).textContent=avg(rows.map(r=>r.waiting));
+  $(`avg-r-${alg.toLowerCase()}`).textContent=avg(rows.map(r=>r.response));
   $(`avg-t-${alg.toLowerCase()}`).textContent=avg(rows.map(r=>r.turnaround));
 }
 
@@ -184,9 +183,13 @@ function renderComparison(){
   const set=(id,val)=>{ const el=$(id); if(el) el.textContent=val; };
   const W=alg=>avg((state.metrics[alg]||[]).map(r=>r.waiting));
   const T=alg=>avg((state.metrics[alg]||[]).map(r=>r.turnaround));
+  const R=alg=>avg((state.metrics[alg]||[]).map(r=>r.response));
   set('cmp-w-fcfs', W('FCFS')); set('cmp-t-fcfs', T('FCFS'));
+  set('cmp-r-fcfs', R('FCFS'));
   set('cmp-w-sjf',  W('SJF'));  set('cmp-t-sjf',  T('SJF'));
+  set('cmp-r-sjf', R('SJF'));
   set('cmp-w-rr',   W('RR'));   set('cmp-t-rr',   T('RR'));
+  set('cmp-r-rr', R('RR'));
 }
 
 // ===== Fila RR — Controle manual =====
