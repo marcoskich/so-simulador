@@ -14,7 +14,7 @@
       <h1 class="text-2xl font-bold">Simulador de Escalonamento <br><span class="text-slate-500">(FCFS [não preemptivo] • SJF [não preemptivo] • RR [preemptivo por quantum])</span></h1>
       <p class="text-sm md:text-base text-slate-700 max-w-4xl">
         <b>Objetivo:</b> preencher a grade <b>X/W</b> (<b>x</b> = executando, <b>w</b> = esperando) para cada processo ao longo do tempo e calcular
-        <b>Espera total</b> (soma de <b>w</b> até iniciar execução) e <b>Turnaround</b> (término − chegada). Em <b>Round Robin</b>, assuma <b>quantum = 1</b>, sem prioridade. Para o algoritmo
+        <b>Espera total</b> (todo o tempo na fila de prontos, soma de <b>w</b>), <b>Resposta</b> (do instante de chegada até a primeira execução) e <b>Turnaround</b> (término − chegada). Em <b>Round Robin</b>, assuma <b>quantum = 1</b>, sem prioridade. Para o algoritmo
         <b>RR</b>, em caso de coincidência entre a chegada de um novo processo e o término do quantum de outro, primeiro insira o processo que chegou na fila,
         depois re-enfileire o que expirou.
       </p>
@@ -75,6 +75,7 @@
                   <th class="p-2">Chegada</th>
                   <th class="p-2">Burst</th>
                   <th class="p-2">Espera total</th>
+                  <th class="p-2">Resposta</th>
                   <th class="p-2">Turnaround</th>
                 </tr>
               </thead>
@@ -83,6 +84,7 @@
                 <tr class="border-t font-semibold">
                   <td class="p-2 text-right" colspan="3">Médias</td>
                   <td class="p-2 text-center" id="avg-w-fcfs">-</td>
+                  <td class="p-2 text-center" id="avg-r-fcfs">-</td>
                   <td class="p-2 text-center" id="avg-t-fcfs">-</td>
                 </tr>
               </tfoot>
@@ -116,6 +118,7 @@
                   <th class="p-2">Chegada</th>
                   <th class="p-2">Burst</th>
                   <th class="p-2">Espera total</th>
+                  <th class="p-2">Resposta</th>
                   <th class="p-2">Turnaround</th>
                 </tr>
               </thead>
@@ -124,6 +127,7 @@
                 <tr class="border-t font-semibold">
                   <td class="p-2 text-right" colspan="3">Médias</td>
                   <td class="p-2 text-center" id="avg-w-sjf">-</td>
+                  <td class="p-2 text-center" id="avg-r-sjf">-</td>
                   <td class="p-2 text-center" id="avg-t-sjf">-</td>
                 </tr>
               </tfoot>
@@ -156,7 +160,8 @@
                   <th class="p-2 text-left">ID</th>
                   <th class="p-2">Chegada</th>
                   <th class="p-2">Burst</th>
-                  <th class="p-2">Espera até iniciar execução</th>
+                  <th class="p-2">Espera total</th>
+                  <th class="p-2">Resposta</th>
                   <th class="p-2">Turnaround</th>
                 </tr>
               </thead>
@@ -165,6 +170,7 @@
                 <tr class="border-t font-semibold">
                   <td class="p-2 text-right" colspan="3">Médias</td>
                   <td class="p-2 text-center" id="avg-w-rr">-</td>
+                  <td class="p-2 text-center" id="avg-r-rr">-</td>
                   <td class="p-2 text-center" id="avg-t-rr">-</td>
                 </tr>
               </tfoot>
@@ -195,16 +201,19 @@
         <div class="p-3 rounded-xl border">
           <div class="font-semibold mb-1">FCFS</div>
           <div>Espera média: <b id="cmp-w-fcfs">-</b></div>
+          <div>Resposta média: <b id="cmp-r-fcfs">-</b></div>
           <div>Turnaround médio: <b id="cmp-t-fcfs">-</b></div>
         </div>
         <div class="p-3 rounded-xl border">
           <div class="font-semibold mb-1">SJF</div>
           <div>Espera média: <b id="cmp-w-sjf">-</b></div>
+          <div>Resposta média: <b id="cmp-r-sjf">-</b></div>
           <div>Turnaround médio: <b id="cmp-t-sjf">-</b></div>
         </div>
         <div class="p-3 rounded-xl border">
           <div class="font-semibold mb-1">RR</div>
           <div>Espera média: <b id="cmp-w-rr">-</b></div>
+          <div>Resposta média: <b id="cmp-r-rr">-</b></div>
           <div>Turnaround médio: <b id="cmp-t-rr">-</b></div>
         </div>
       </div>
@@ -212,7 +221,7 @@
 
     <footer class="text-xs text-slate-500 pb-8 space-y-2">
       <p>
-        Clique nas células para alternar <b>x → w → vazio</b>. As métricas e o comparativo são recalculados automaticamente. Para RR, a "Espera total" reporta a <b>espera inicial</b> (1º x − chegada, mínimo 0), conforme o enunciado.
+        Clique nas células para alternar <b>x → w → vazio</b>. As métricas e o comparativo são recalculados automaticamente. A <b>Espera total</b> soma todo o tempo que o processo passa na fila de prontos, inclusive as voltas do RR. A <b>Resposta</b> conta só a espera até a primeira execução (1º x − chegada). No FCFS e no SJF, que não interrompem o processo, os dois valores coincidem; no RR, a resposta é bem menor que a espera total.
       </p>
       <p class="text-[11px] leading-relaxed text-slate-600">
         <b>Autor:</b> Marcos Ricardo Kich. Esta aplicação foi criada para fins didáticos na disciplina de <b>Sistemas Operacionais</b>, com o objetivo de auxiliar a compreensão do funcionamento dos algoritmos de escalonamento (FCFS, SJF e RR) por meio de visualização e experimentação interativa.
